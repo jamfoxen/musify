@@ -1,0 +1,14 @@
+[project]
+name = "musify"
+version = "0.2.0"  # same as musify/__init__.py
+description = "A music player for Linux"
+license = "MIT"
+requires-python = ">=3.12"
+# Qt must match the KDE library that scripts/package.sh bundles, or the desktop blur stays off.
+dependencies = ["PyQt6==6.11.*", "PyQt6-Qt6==6.11.*", "mutagen>=1.47"]
+
+[dependency-groups]
+package = ["pyinstaller>=6"]
+
+[tool.uv]
+package = false

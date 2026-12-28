@@ -1,0 +1,8 @@
+#!/usr/bin/python3
+import sys
+
+sys.path.insert(0, "/usr/share/musify")  # where the RPM puts it; the AppImage carries its own
+
+from musify.__main__ import main
+
+sys.exit(main())
