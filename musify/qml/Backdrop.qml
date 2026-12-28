@@ -13,7 +13,7 @@ Item {
         anchors.fill: parent
         radius: window.corner
         color: Theme.alpha(Theme.ink, window.frosted ? 0.66 : 1)
-        border.color: "#26ffffff"
+        border.color: Theme.edge
         Behavior on color { ColorAnimation { duration: 200 } }
     }
     Item { id: shape; anchors.fill: parent; layer.enabled: true; visible: false; Rectangle { anchors.fill: parent; radius: window.corner } }

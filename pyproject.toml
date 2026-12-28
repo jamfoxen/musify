@@ -1,6 +1,6 @@
 [project]
 name = "musify"
-version = "0.2.1"  # same as musify/__init__.py
+version = "0.2.2"  # same as musify/__init__.py
 description = "A music player for Linux"
 license = "MIT"
 requires-python = ">=3.12"

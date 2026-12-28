@@ -31,6 +31,29 @@ class Parsing(unittest.TestCase):
     def test_durations(self):
         self.assertEqual([youtube.parse_duration(s) for s in ("3:21", "1:02:03", "Song", "")], [201, 3723, None, None])
 
+    def test_mix_songs_come_from_the_queue_when_its_page_is_empty(self):
+        def song(video_id, byline):
+            runs = lambda s: {"runs": [{"text": s}]}
+            return {"playlistPanelVideoRenderer": {"videoId": video_id, "title": runs("Song " + video_id), "longBylineText": runs(byline), "lengthText": runs("3:22")}}
+
+        class Fake(youtube.Client):
+            def _post(self, endpoint, **body):
+                asked.append(body.get("playlistId"))
+                if endpoint == "browse":
+                    return {"contents": {}}
+                if "continuation" in body:
+                    return {"contents": [song("b", "Olivia Dean • 145M views • 732K likes")]}
+                pair = {"primaryRenderer": song("a", "Daft Punk • Discovery • 2001"), "counterpart": [{"counterpartRenderer": song("video", "Daft Punk")}]}
+                return {"contents": [{"playlistPanelVideoWrapperRenderer": pair}], "continuations": [{"nextRadioContinuationData": {"continuation": "more"}}]}
+
+        asked = []
+        songs = Fake(None).songs("VLRDTMAK5uy_x")
+        self.assertEqual([(s.video_id, s.artist, s.album, s.duration) for s in songs], [("a", "Daft Punk", "Discovery", 202), ("b", "Olivia Dean", "", 202)])
+        self.assertIn("RDTMAK5uy_x", asked)
+        asked.clear()
+        self.assertEqual(Fake(None).songs("VLPLempty"), [])
+        self.assertEqual(asked, [None])
+
     def test_playlist_row(self):
         def flex(text, **extra):
             return {"musicResponsiveListItemFlexColumnRenderer": {"text": {"runs": [{"text": text} | extra]}}}

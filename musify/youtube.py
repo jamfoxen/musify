@@ -124,6 +124,8 @@ class Client:
         """Songs in a playlist, mix or album."""
         pages = self._browse_all(browse_id, 40)
         songs = parse_all(pages, "musicResponsiveListItemRenderer", parse_song)
+        if not songs and browse_id.startswith("VLRD"):
+            return self._mix(browse_id.removeprefix("VL"))
         # Album pages leave artist and art off each row; take them from the header.
         if header := find_all(pages[0], "musicResponsiveHeaderRenderer"):
             artist = text(header[0].get("straplineTextOne"))
@@ -132,6 +134,14 @@ class Client:
                 s.artist = s.artist or artist
                 s.cover.url = s.cover.url or art
         return songs
+
+    def _mix(self, playlist_id):
+        """Mixes made for you can have an empty page; their songs are in the queue that playing one gives."""
+        pages = [self._post("next", playlistId=playlist_id, isAudioOnly=True, enablePersistentPlaylistPanel=True)]
+        # shortcut: about 100 songs, follow more pages if mixes get longer (radios never end)
+        if token := dig(find_all(pages[0], "nextRadioContinuationData"), 0, "continuation"):
+            pages.append(self._post("next", continuation=token))
+        return parse_all(pages, "playlistPanelVideoRenderer", parse_queue_song)
 
 
 def dig(v, *path):
@@ -150,7 +160,7 @@ def find_all(v, key):
         for k, child in v.items():
             if k == key:
                 out.append(child)
-            elif k not in ("menu", "frameworkUpdates"):
+            elif k not in ("menu", "frameworkUpdates", "counterpart"):  # counterpart: the same song as a video
                 out += find_all(child, key)
     elif isinstance(v, list):
         for child in v:
@@ -273,6 +283,17 @@ def parse_song(r):
     fixed = dig(r, "fixedColumns", 0, "musicResponsiveListItemFixedColumnRenderer", "text", "runs", 0, "text")
     duration = parse_duration(fixed or second[-1]) or 0
     return Track(title, parts[0], album, duration, Cover(fnv(video_id), best_thumbnail(r.get("thumbnail"))), video_id=video_id)
+
+
+def parse_queue_song(r):
+    title = text(r.get("title"))
+    if not r.get("videoId") or not title:
+        return None
+    # "Artist • Album • 2001", or "Artist • 145M views • 732K likes" for videos.
+    parts = text(r.get("longBylineText")).split(" • ") + [""]
+    album = "" if parts[1].endswith((" plays", " views")) else parts[1]
+    duration = parse_duration(text(r.get("lengthText"))) or 0
+    return Track(title, parts[0], album, duration, Cover(fnv(r["videoId"]), best_thumbnail(r.get("thumbnail"))), video_id=r["videoId"])
 
 
 def parse_duration(s):

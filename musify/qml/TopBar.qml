@@ -10,7 +10,7 @@ Item {
 
     MouseArea { anchors.fill: parent; hoverEnabled: true }  // songs passing underneath aren't clickable here
     DragArea { anchors.fill: parent }
-    Glass { x: 12; y: 16; width: 79; height: 42; place: bar.x }
+    Glass { x: 12; y: 16; width: 79; height: 42; radius: 21; place: bar.x }
     Row {
         id: history
         x: 17
@@ -40,8 +40,8 @@ Item {
         Keys.onEscapePressed: focus = false
         background: Glass {
             place: bar.x
-            outlineWidth: search.activeFocus ? 2 : 1
-            outline: search.activeFocus ? Theme.amber : Theme.line
+            radius: 21
+            Rectangle { anchors.fill: parent; radius: 21; color: Theme.soft; opacity: search.activeFocus ? 1 : search.hovered ? 0.5 : 0; Behavior on opacity { NumberAnimation { duration: 140 } } }
             Icon { x: 13; anchors.verticalCenter: parent.verticalCenter; name: "search"; size: 17; color: Theme.haze }
         }
         IconButton {
@@ -69,7 +69,7 @@ Item {
         busy: info.state === "installing"
         enabled: !busy
         ink: info.state === "failed" ? Theme.rose : Theme.amber
-        background: Glass { place: bar.width; outline: update.visualFocus ? Theme.amber : Theme.line }
+        background: Glass { place: bar.width; radius: 21; focused: update.visualFocus }
         text: ({
             available: info.installable ? "Update to " + info.version : "Musify " + info.version + " is out",
             installing: "Installing " + info.version + "…",

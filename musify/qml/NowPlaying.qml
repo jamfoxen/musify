@@ -17,7 +17,7 @@ Item {
         height: 74
         DragArea { anchors.fill: parent }
         Pill { id: back; x: 16; y: 16; implicitHeight: 42; iconName: "down"; text: "Library"; onClicked: app.toggleSheet()
-            background: Glass { outline: back.visualFocus ? Theme.amber : Theme.line } }
+            background: Glass { radius: height / 2; focused: back.visualFocus } }
         Label {
             visible: !sheet.portrait
             anchors.horizontalCenter: parent.horizontalCenter

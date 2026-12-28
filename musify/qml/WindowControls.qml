@@ -6,7 +6,7 @@ Item {
     width: 116
     height: 42
     component Cell: IconButton { side: 32; onBar: true; size: 19; color: Theme.paper; focusPolicy: Qt.NoFocus; activeFocusOnTab: false }
-    Glass { anchors.fill: parent; place: window.width }
+    Glass { anchors.fill: parent; radius: 21; place: window.width }
     Row {
         x: 5; y: 5
         spacing: 5

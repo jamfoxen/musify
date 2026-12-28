@@ -4,10 +4,11 @@ import QtQuick
 // Colors shared with the qApp suite (qPlayer, qEffects): smoke glass, white ink. Amber is Musify's own.
 QtObject {
     readonly property color ink: "#1b1922"        // behind everything
-    readonly property color smoke: "#bc26242a"    // glass over things that scroll
-    readonly property color veil: "#5926242a"     // glass over the backdrop alone
-    readonly property color solid: "#f02b2930"    // tooltips
-    readonly property color line: "#33ffffff"
+    readonly property color smoke: "#a5050407"    // glass over things that scroll
+    readonly property color veil: "#59050407"     // glass over the backdrop alone
+    readonly property color solid: "#24212b"      // tooltips
+    readonly property color line: "#33ffffff"     // light on the top edge of glass
+    readonly property color edge: "#0bffffff"     // and all around it, barely there
     readonly property color soft: "#21ffffff"
     readonly property color hover: "#29ffffff"
     readonly property color lit: "#38ffffff"

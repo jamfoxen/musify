@@ -14,6 +14,7 @@ Row {
     }
     Slider {
         id: slider
+        readonly property bool awake: hovered || pressed || visualFocus
         visible: !parent.slim
         anchors.verticalCenter: parent.verticalCenter
         width: 96
@@ -26,15 +27,18 @@ Row {
             x: slider.leftPadding
             y: (slider.height - height) / 2
             width: slider.availableWidth
-            height: 6
-            radius: 3
+            height: slider.awake ? 6 : 4
+            radius: height / 2
             color: Theme.track
-            Rectangle { width: slider.visualPosition * parent.width; height: 6; radius: 3; color: Theme.paper }
+            Behavior on height { NumberAnimation { duration: 140 } }
+            Rectangle { width: slider.visualPosition * parent.width; height: parent.height; radius: height / 2; color: Theme.paper }
         }
         handle: Rectangle {
             x: slider.leftPadding + slider.visualPosition * (slider.availableWidth - width)
             y: (slider.height - height) / 2
-            width: 16; height: 16; radius: 8
+            width: 14; height: 14; radius: 7
+            scale: slider.awake ? 1 : 0
+            Behavior on scale { NumberAnimation { duration: 140 } }
             color: Theme.paper
             border { width: slider.visualFocus ? 3 : 0; color: Theme.amber }
         }

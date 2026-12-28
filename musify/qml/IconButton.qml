@@ -25,7 +25,7 @@ AbstractButton {
     Keys.onReturnPressed: clicked()
 
     background: Rectangle {
-        radius: control.onBar ? 13 : control.side * 0.3  // the panel's 18 minus its 5 px gap
+        radius: control.onBar ? 16 : control.side * 0.32  // the panel's 21 minus its 5 px gap
         color: control.fill
         border.width: control.visualFocus ? 2 : 0
         border.color: control.fill.a ? Theme.paper : Theme.amber

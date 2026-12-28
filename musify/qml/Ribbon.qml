@@ -143,9 +143,8 @@ Item {
         y: -height + 2
         width: hint.implicitWidth + 16
         height: 26
-        radius: 9
+        radius: 10
         color: Theme.solid
-        border.color: Theme.line
         Label {
             id: hint
             anchors.centerIn: parent
@@ -159,7 +158,8 @@ Item {
         visible: ribbon.songs.length > 0
         opacity: ribbon.reveal
         x: ribbon.places.length > 1 ? ribbon.places[1].x + ribbon.places[1].width * ribbon.played : 0
-        Rectangle { x: -1.5; y: 2; width: 3; height: ribbon.segment + 10; radius: 1.5; color: Theme.amber }
-        Rectangle { x: -6; y: -2; width: 12; height: 12; radius: 6; color: Theme.amber }
+        Rectangle { x: -1.5; y: 2; width: 3; height: ribbon.segment + 12; radius: 1.5; color: Theme.amber }
+        // The knob only shows when there is something to grab, as on the volume.
+        Rectangle { x: -6; y: -2; width: 12; height: 12; radius: 6; color: Theme.amber; scale: mouse.over === 0 ? 1 : 0; Behavior on scale { NumberAnimation { duration: 140 } } }
     }
 }

@@ -24,7 +24,7 @@ Item {
         Accessible.name: label
         Keys.onReturnPressed: clicked()
         background: Rectangle {
-            radius: 10
+            radius: 14  // the panel's 22 minus its 8 px gap
             color: entry.selected ? Theme.lit : entry.hovered ? Theme.soft : "transparent"
             border.width: entry.visualFocus ? 2 : 0
             border.color: Theme.amber
