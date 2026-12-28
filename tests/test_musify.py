@@ -18,7 +18,7 @@ from PyQt6.QtCore import QObject, QSize, QUrl, pyqtSignal
 from PyQt6.QtGui import QGuiApplication, QImage
 from PyQt6.QtQml import QQmlApplicationEngine
 
-from musify import __version__, cookies, library, lyrics, paths, stream, update, youtube
+from musify import __version__, cookies, discord, library, lyrics, paths, stream, update, youtube
 from musify import app as app_module
 from musify.covers import Covers
 from musify.icons import Icons
@@ -102,6 +102,21 @@ class Parsing(unittest.TestCase):
             self.assertEqual(app.read_bytes(), b"new")
             self.assertTrue(os.access(app, os.X_OK))
             self.assertEqual(os.listdir(folder), ["musify.appimage"])
+
+    def test_discord_catches_up_after_fast_skips(self):
+        shown = []
+        with mock.patch.object(discord, "GAP", 0.3), mock.patch.object(discord, "sockets", return_value=["discord"]), \
+                mock.patch.object(discord, "Pipe") as pipe:
+            pipe.return_value.show = lambda song: shown.append((time.monotonic(), song))
+            status = discord.Discord()
+            for song in range(1, 11):
+                status.set(song)
+                time.sleep(0.02)
+            time.sleep(0.5)
+            status.stop(wait=1)
+        self.assertEqual(shown[-2][1], 10)
+        self.assertLessEqual(len(shown), 4)  # the first, the last, and None on quitting (plus one if the machine is slow)
+        self.assertGreater(shown[-2][0] - shown[-3][0], 0.29)
 
     def test_update_installs_the_rpm(self):
         release = update.Release("9.0", "", "https://example.com/new")

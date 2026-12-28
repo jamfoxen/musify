@@ -7,6 +7,7 @@ import queue
 import socket
 import struct
 import threading
+import time
 import uuid
 from pathlib import Path
 
@@ -23,6 +24,8 @@ FOLDERS = [
 ]
 HANDSHAKE, FRAME, CLOSE = 0, 1, 2
 QUIT = object()
+# Seconds between updates: Discord ignores more than about 5 in 20 s, and then keeps showing an old song.
+GAP = 5
 
 
 class Pipe:
@@ -100,17 +103,20 @@ class Discord:
 
     def _run(self):
         pipes = {}
-        want = None
+        want, changed, ready = None, False, 0
         while True:
-            # Wake for new songs, or every 15 s to pick up Discord clients started since.
+            # Wake for new songs, when a held back one may go out, or every 15 s to pick up
+            # Discord clients started since.
             try:
-                want, changed = self._queue.get(timeout=15), True
+                want, changed = self._queue.get(timeout=max(0, ready - time.monotonic()) if changed else 15), True
                 while not self._queue.empty() and want is not QUIT:  # only the newest matters
                     want = self._queue.get()
             except queue.Empty:
-                changed = False
+                pass
             if want is QUIT:
                 break
+            if changed and time.monotonic() < ready:
+                continue
             fresh = set()
             for path in sockets():
                 if path not in pipes:
@@ -125,6 +131,8 @@ class Discord:
                         pipes[path].show(want)
                     except OSError:  # that client quit; it's found again if it comes back
                         pipes.pop(path).close()
+            if changed:
+                changed, ready = False, time.monotonic() + GAP
         for pipe in pipes.values():
             try:
                 pipe.show(None)
